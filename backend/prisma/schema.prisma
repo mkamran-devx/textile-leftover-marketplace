@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FACTORY
+  WHOLESALER
+  SHOP
+  ADMIN
+}
+
+enum AccountStatus {
+  UNVERIFIED
+  CONTACT_VERIFIED
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  DISPATCHED
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  REJECTED
+  EXPIRED
+}
+
+model User {
+  id             String        @id @default(uuid())
+  email          String        @unique
+  passwordHash   String
+  phone          String
+  role           Role
+  status         AccountStatus @default(UNVERIFIED)
+  
+  businessName   String?
+  ntn            String?
+  cnic           String?
+  
+  listings       Listing[]
+  buyerOrders    Order[]       @relation("BuyerOrders")
+  sellerOrders   Order[]       @relation("SellerOrders")
+  
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Listing {
+  id              String   @id @default(uuid())
+  sellerId        String
+  seller          User     @relation(fields: [sellerId], references: [id])
+  
+  fabricType      String
+  qualityGrade    String
+  description     String?
+  unit            String   @default("meters")
+  
+  askingPrice     Float
+  floorPrice      Float?
+  minOrderQty     Int      @default(50)
+  
+  stockTotal      Int
+  stockReserved   Int      @default(0)
+  stockCommitted  Int      @default(0)
+  
+  status          String   @default("DRAFT")
+  
+  orders          Order[]
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  
+  buyerId         String
+  buyer           User        @relation("BuyerOrders", fields: [buyerId], references: [id])
+  
+  sellerId        String
+  seller          User        @relation("SellerOrders", fields: [sellerId], references: [id])
+  
+  listingId       String
+  listing         Listing     @relation(fields: [listingId], references: [id])
+  
+  quantity        Int
+  unitPrice       Float
+  totalPrice      Float
+  
+  status          OrderStatus @default(PENDING)
+  
+  idempotencyKey  String      @unique
+  expiresAt       DateTime
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
