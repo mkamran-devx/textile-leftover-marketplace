@@ -14,6 +14,7 @@ import AIChat from './pages/AIChat';
 import Orders from './pages/Orders';
 import OrderTracking from './pages/OrderTracking';
 import Messages from './pages/Messages';
+import Reviews from './pages/Reviews';
 import Settings from './pages/Settings';
 import Notifications from './pages/Notifications';
 import AdminPanel from './pages/AdminPanel';
@@ -46,11 +47,6 @@ UpcomingScreen.propTypes = {
   backLabel: PropTypes.string.isRequired,
 };
 
-const SELLER_UPCOMING = [
-  { path: '/listings', title: 'My Listings' },
-  { path: '/reviews', title: 'Reviews' },
-];
-
 export default function App() {
   return (
     <ToastProvider>
@@ -62,21 +58,16 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<SellerDashboard />} />
             <Route path="/marketplace" element={<Marketplace />} />
+            <Route path="/listings" element={<UpcomingScreen title="My Listings" backTo="/marketplace" backLabel="Back to marketplace" />} />
             <Route path="/listings/new" element={<CreateListing />} />
             <Route path="/listings/:id" element={<ListingDetail />} />
             <Route path="/negotiations" element={<AIChat />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/orders/:id" element={<OrderTracking />} />
             <Route path="/messages" element={<Messages />} />
+            <Route path="/reviews" element={<Reviews />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/settings" element={<Settings user={mockUsers.seller} />} />
-            {SELLER_UPCOMING.map(({ path, title }) => (
-              <Route
-                key={path}
-                path={path}
-                element={<UpcomingScreen title={title} backTo="/marketplace" backLabel="Back to marketplace" />}
-              />
-            ))}
           </Route>
 
           <Route element={<Layout user={mockUsers.admin} />}>

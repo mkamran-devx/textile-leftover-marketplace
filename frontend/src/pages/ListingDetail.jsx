@@ -280,7 +280,7 @@ function ListingDetailView({ listing }) {
               showToast(`Opening your conversation with ${listing.seller}.`, 'info');
               navigate('/messages');
             }}
-            onViewReviews={() => navigate('/reviews')}
+            onViewReviews={() => navigate(`/reviews?seller=${encodeURIComponent(listing.seller)}`)}
           />
         </aside>
 

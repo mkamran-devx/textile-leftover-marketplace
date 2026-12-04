@@ -127,7 +127,12 @@ function OrderView({ order, details }) {
 
     const message = { label: role === 'seller' ? 'Message buyer' : 'Message seller', icon: MessageSquare, variant: 'secondary', onClick: messageParty };
     const cancel = { label: role === 'seller' ? 'Decline order' : 'Cancel order', icon: XCircle, variant: 'secondary', onClick: () => setModal('cancel') };
-    const reviews = { label: 'View reviews', icon: Star, variant: 'secondary', onClick: () => navigate('/reviews') };
+    const reviews = {
+      label: 'View reviews',
+      icon: Star,
+      variant: 'secondary',
+      onClick: () => navigate(role === 'seller' ? '/reviews' : `/reviews?seller=${encodeURIComponent(details.seller)}`),
+    };
 
     if (role === 'seller') {
       switch (status) {
@@ -341,7 +346,7 @@ function OrderView({ order, details }) {
               showToast(`Opening your conversation with ${details.seller}.`, 'info');
               navigate('/messages');
             }}
-            onViewReviews={() => navigate('/reviews')}
+            onViewReviews={() => navigate(`/reviews?seller=${encodeURIComponent(details.seller)}`)}
           />
         </aside>
       </div>

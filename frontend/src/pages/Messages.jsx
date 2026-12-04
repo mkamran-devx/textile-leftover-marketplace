@@ -150,7 +150,7 @@ export default function Messages() {
           navigate(`/negotiations?listing=${listing.id}`);
         },
         onViewOrder: () => navigate(`/orders/${order.id}`),
-        onViewReviews: () => navigate('/reviews'),
+        onViewReviews: () => navigate(`/reviews?seller=${encodeURIComponent(active.seller)}`),
       }
     : null;
 
@@ -209,7 +209,7 @@ export default function Messages() {
               onMarkUnread={handleMarkUnread}
               onArchive={handleArchive}
               onRestore={handleRestore}
-              onViewReviews={() => navigate('/reviews')}
+              onViewReviews={() => navigate(`/reviews?seller=${encodeURIComponent(active.seller)}`)}
             />
           ) : (
             <div className="flex flex-1 items-center justify-center bg-slate-50">
