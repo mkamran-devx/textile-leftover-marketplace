@@ -11,8 +11,10 @@ import Button from './Button';
  *  action?: { label: string, onClick: Function, icon?: React.ElementType },
  *  secondaryAction?: { label: string, onClick: Function },
  *  bordered?: boolean,
+ *  compact?: boolean,
  *  className?: string
  * }} props
+ * `compact` shrinks the illustration and padding for use inside cards and grids.
  */
 export default function EmptyState({
   icon: Icon = Inbox,
@@ -21,18 +23,23 @@ export default function EmptyState({
   action,
   secondaryAction,
   bordered = true,
+  compact = false,
   className = '',
 }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center text-center px-6 py-16 ${
+      className={`flex flex-col items-center justify-center text-center px-6 ${compact ? 'py-10' : 'py-16'} ${
         bordered ? 'bg-white border border-dashed border-slate-300 rounded-xl' : ''
       } ${className}`}
     >
-      <div className="relative mb-6 flex h-28 w-28 items-center justify-center">
+      <div className={`relative flex items-center justify-center ${compact ? 'mb-5 h-20 w-20' : 'mb-6 h-28 w-28'}`}>
         <span className="absolute inset-0 rounded-full bg-indigo-50" />
-        <span className="absolute inset-3 rounded-full bg-indigo-100/70" />
-        <span className="relative inline-flex h-14 w-14 items-center justify-center rounded-full bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200">
+        <span className={`absolute rounded-full bg-indigo-100/70 ${compact ? 'inset-2' : 'inset-3'}`} />
+        <span
+          className={`relative inline-flex items-center justify-center rounded-full bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200 ${
+            compact ? 'h-11 w-11' : 'h-14 w-14'
+          }`}
+        >
           <Icon size={24} />
         </span>
       </div>
@@ -72,5 +79,6 @@ EmptyState.propTypes = {
     onClick: PropTypes.func.isRequired,
   }),
   bordered: PropTypes.bool,
+  compact: PropTypes.bool,
   className: PropTypes.string,
 };

@@ -1,14 +1,12 @@
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import PropTypes from 'prop-types';
-import { ArrowLeft, LayoutGrid } from 'lucide-react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/layout/Layout';
-import EmptyState from './components/ui/EmptyState';
 import { ToastProvider } from './components/ui/Toast';
 import { mockUsers } from './data/mockData';
 import Login from './pages/Login';
 import SellerDashboard from './pages/SellerDashboard';
 import Marketplace from './pages/Marketplace';
 import ListingDetail from './pages/ListingDetail';
+import MyListings from './pages/MyListings';
 import CreateListing from './pages/CreateListing';
 import AIChat from './pages/AIChat';
 import Orders from './pages/Orders';
@@ -19,33 +17,9 @@ import Settings from './pages/Settings';
 import Notifications from './pages/Notifications';
 import AdminPanel from './pages/AdminPanel';
 import AdminDashboard from './pages/AdminDashboard';
-
-/**
- * Designed stand-in for screens that are built in later steps.
- * @param {{ title: string, backTo: string, backLabel: string }} props
- */
-function UpcomingScreen({ title, backTo, backLabel }) {
-  const navigate = useNavigate();
-  return (
-    <div>
-      <h1 className="text-3xl font-bold text-slate-900">{title}</h1>
-      <div className="mt-8">
-        <EmptyState
-          icon={LayoutGrid}
-          title={`${title} is next in the build queue`}
-          description="This screen ships in an upcoming milestone. Use the button below to keep working."
-          action={{ label: backLabel, icon: ArrowLeft, onClick: () => navigate(backTo) }}
-        />
-      </div>
-    </div>
-  );
-}
-
-UpcomingScreen.propTypes = {
-  title: PropTypes.string.isRequired,
-  backTo: PropTypes.string.isRequired,
-  backLabel: PropTypes.string.isRequired,
-};
+import EmptyStates from './pages/EmptyStates';
+import NotFound from './pages/NotFound';
+import { Forbidden, Maintenance, Offline, ServerError } from './pages/StatusPages';
 
 export default function App() {
   return (
@@ -58,7 +32,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<SellerDashboard />} />
             <Route path="/marketplace" element={<Marketplace />} />
-            <Route path="/listings" element={<UpcomingScreen title="My Listings" backTo="/marketplace" backLabel="Back to marketplace" />} />
+            <Route path="/listings" element={<MyListings />} />
             <Route path="/listings/new" element={<CreateListing />} />
             <Route path="/listings/:id" element={<ListingDetail />} />
             <Route path="/negotiations" element={<AIChat />} />
@@ -68,6 +42,7 @@ export default function App() {
             <Route path="/reviews" element={<Reviews />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/settings" element={<Settings user={mockUsers.seller} />} />
+            <Route path="/empty-states" element={<EmptyStates />} />
           </Route>
 
           <Route element={<Layout user={mockUsers.admin} />}>
@@ -77,7 +52,11 @@ export default function App() {
             <Route path="/admin/settings" element={<Settings user={mockUsers.admin} />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/403" element={<Forbidden />} />
+          <Route path="/500" element={<ServerError />} />
+          <Route path="/offline" element={<Offline />} />
+          <Route path="/maintenance" element={<Maintenance />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </ToastProvider>

@@ -4,6 +4,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import OfflineBanner from './OfflineBanner';
 import { NotificationsProvider } from '../../context/NotificationsContext';
 import { mockUsers } from '../../data/mockData';
 
@@ -25,6 +26,7 @@ export default function Layout({ user = mockUsers.seller }) {
         <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} user={user} />
 
         <div className="flex min-h-screen flex-col lg:pl-64">
+          <OfflineBanner />
           <Navbar user={user} onMenuClick={() => setSidebarOpen(true)} />
           <main className="flex-1">
             <div className="mx-auto w-full max-w-7xl px-6 py-8">
