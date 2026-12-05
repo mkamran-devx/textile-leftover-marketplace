@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import OfflineBanner from './OfflineBanner';
+import { useAuth } from '../../context/AuthContext';
 import { NotificationsProvider } from '../../context/NotificationsContext';
-import { mockUsers } from '../../data/mockData';
 
 /**
- * Authenticated app shell: sidebar, top bar, routed content and footer.
- * @param {{ user?: { name: string, initials: string, role: string, status: string } }} props
+ * Authenticated app shell. Redirects to sign-in when signed out, and away when the role is not allowed here.
+ * @param {{ allow?: string[] }} props `allow` lists the roles that may use this part of the app.
  */
-export default function Layout({ user = mockUsers.seller }) {
+export default function Layout({ allow }) {
+  const { currentUser } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { pathname } = useLocation();
 
@@ -20,14 +21,19 @@ export default function Layout({ user = mockUsers.seller }) {
     setSidebarOpen(false);
   }, [pathname]);
 
+  if (!currentUser) return <Navigate to="/" replace />;
+  if (allow && !allow.includes(currentUser.role)) {
+    return <Navigate to={currentUser.role === 'ADMIN' ? '/admin' : '/dashboard'} replace />;
+  }
+
   return (
-    <NotificationsProvider key={user.role} role={user.role}>
+    <NotificationsProvider key={currentUser.role} role={currentUser.role}>
       <div className="min-h-screen bg-slate-50">
-        <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} user={user} />
+        <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} user={currentUser} />
 
         <div className="flex min-h-screen flex-col lg:pl-64">
           <OfflineBanner />
-          <Navbar user={user} onMenuClick={() => setSidebarOpen(true)} />
+          <Navbar user={currentUser} onMenuClick={() => setSidebarOpen(true)} />
           <main className="flex-1">
             <div className="mx-auto w-full max-w-7xl px-6 py-8">
               <Outlet />
@@ -41,10 +47,5 @@ export default function Layout({ user = mockUsers.seller }) {
 }
 
 Layout.propTypes = {
-  user: PropTypes.shape({
-    name: PropTypes.string.isRequired,
-    initials: PropTypes.string.isRequired,
-    role: PropTypes.string.isRequired,
-    status: PropTypes.string.isRequired,
-  }),
+  allow: PropTypes.arrayOf(PropTypes.string),
 };

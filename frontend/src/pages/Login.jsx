@@ -12,10 +12,12 @@ import {
   PackageCheck,
   ShieldCheck,
   Store,
+  Warehouse,
 } from 'lucide-react';
 import Logo from '../components/ui/Logo';
 import Button from '../components/ui/Button';
 import { useToast } from '../components/ui/Toast';
+import { useAuth } from '../context/AuthContext';
 import { mockUsers } from '../data/mockData';
 
 const DEMO_PASSWORD = 'textile123';
@@ -24,7 +26,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROLE_ROUTES = {
   FACTORY: '/dashboard',
   WHOLESALER: '/dashboard',
-  SHOP: '/marketplace',
+  SHOP: '/dashboard',
   ADMIN: '/admin',
 };
 
@@ -54,6 +56,7 @@ const PLATFORM_STATS = [
 
 const DEMO_ACCOUNTS = [
   { key: 'seller', label: 'Factory', icon: Factory },
+  { key: 'wholesaler', label: 'Wholesaler', icon: Warehouse },
   { key: 'buyer', label: 'Shop', icon: Store },
   { key: 'admin', label: 'Admin', icon: ShieldCheck },
 ];
@@ -70,9 +73,6 @@ function validatePassword(value) {
   return '';
 }
 
-/**
- * Brand panel shown on the left on large screens.
- */
 function BrandPanel() {
   return (
     <aside className="relative hidden overflow-hidden bg-indigo-600 lg:flex lg:w-1/2 xl:w-[55%]">
@@ -124,6 +124,7 @@ function BrandPanel() {
 export default function Login() {
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { login, logout } = useAuth();
   const redirectTimer = useRef(null);
 
   const [email, setEmail] = useState('');
@@ -136,6 +137,10 @@ export default function Login() {
 
   const errors = useMemo(() => ({ email: validateEmail(email), password: validatePassword(password) }), [email, password]);
   const isValid = !errors.email && !errors.password;
+
+  useEffect(() => {
+    logout();
+  }, [logout]);
 
   useEffect(() => () => clearTimeout(redirectTimer.current), []);
 
@@ -163,9 +168,10 @@ export default function Login() {
         return;
       }
 
+      login(user);
       showToast(`Welcome back, ${user.name}. Redirecting to your workspace.`, 'success');
       redirectTimer.current = setTimeout(() => {
-        navigate(ROLE_ROUTES[user.role] || '/marketplace');
+        navigate(ROLE_ROUTES[user.role] || '/dashboard');
       }, 700);
     }, 900);
   };
@@ -308,7 +314,7 @@ export default function Login() {
                 <span className="h-px flex-1 bg-slate-200" />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {DEMO_ACCOUNTS.map(({ key, label, icon: Icon }) => (
                   <button
                     key={key}

@@ -27,7 +27,11 @@ import PriceChart from '../components/negotiation/PriceChart';
 import { mockListings } from '../data/mockData';
 import { sellerProfiles } from '../data/listingDetails';
 import { formatNumber, formatPKR } from '../utils/format';
-import { MAX_ROUNDS, sellerResponse, suggestedOffer } from '../utils/negotiation';
+import { MAX_ROUNDS, suggestedOffer } from '../utils/negotiation';
+import { sellerResponse } from '../utils/aiNegotiator';
+import { requestAiReply } from '../services/aiNegotiation';
+import { pushSellerNotification } from '../utils/outbox';
+import { useAuth } from '../context/AuthContext';
 import { validateQty } from '../utils/order';
 
 const DEFAULT_LISTING_ID = '2';
@@ -58,8 +62,8 @@ function createInitialState(listing, qty) {
   const now = Date.now();
   const offer = Math.round(listing.price * 0.85);
   const reply = sellerResponse({ offer, listPrice: listing.price, round: 1 });
-  const low = Math.round(listing.price * 0.85);
-  const high = Math.round(listing.price * 0.95);
+  const low = Math.round(listing.price * 0.93);
+  const high = Math.round(listing.price * 0.98);
 
   return {
     status: 'OPEN',
@@ -128,6 +132,15 @@ OutcomePanel.propTypes = {
 function NegotiationView({ listing, qty, onRestart }) {
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { currentUser } = useAuth();
+  const buyerName = currentUser ? currentUser.name : 'A buyer';
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const seller = sellerProfiles[listing.seller];
 
   const [state, dispatch] = useReducer(reducer, null, () => createInitialState(listing, qty));
@@ -166,51 +179,63 @@ function NegotiationView({ listing, qty, onRestart }) {
   else if (thinking) badge = { status: 'PENDING', label: 'Seller responding' };
   else if (awaitingBuyer) badge = { status: 'CONFIRMED', label: 'Counter received' };
 
-  const handleSend = ({ price, qty: offerQty }) => {
-    const nextRound = round + 1;
-    dispatch({
-      type: 'OFFER_SENT',
-      message: { id: nextId(), kind: 'offer', from: 'buyer', price, qty: offerQty, time: Date.now() },
-    });
-    showToast(`Offer of ${formatPKR(price)} per meter sent to ${listing.seller}.`, 'info');
+ const handleSend = async ({ price, qty: offerQty }) => {
+  const nextRound = round + 1;
+  dispatch({
+    type: 'OFFER_SENT',
+    message: { id: nextId(), kind: 'offer', from: 'buyer', price, qty: offerQty, time: Date.now() },
+  });
+  showToast(`Offer of ${formatPKR(price)} per meter sent to ${listing.seller}.`, 'info');
 
-    timerRef.current = setTimeout(() => {
-      const reply = sellerResponse({ offer: price, listPrice: listing.price, round: nextRound });
-      if (reply.type === 'accepted') {
-        dispatch({
-          type: 'APPEND',
-          status: 'ACCEPTED',
-          messages: [
-            { id: nextId(), kind: 'accepted', from: 'seller', price, qty: offerQty, note: reply.note, time: Date.now() },
-            {
-              id: nextId(),
-              kind: 'system',
-              text: `Deal agreed at ${formatPKR(price)} per meter. Place your order to reserve the stock.`,
-              time: Date.now(),
-            },
-          ],
-        });
-        showToast(`${listing.seller} accepted your offer of ${formatPKR(price)} per meter.`, 'success');
-      } else {
-        dispatch({
-          type: 'APPEND',
-          messages: [
-            {
-              id: nextId(),
-              kind: 'counter',
-              from: 'seller',
-              price: reply.price,
-              qty: offerQty,
-              note: reply.note,
-              final: Boolean(reply.final),
-              time: Date.now(),
-            },
-          ],
-        });
-        showToast(`${listing.seller} sent a counter-offer of ${formatPKR(reply.price)} per meter.`, 'info');
-      }
-    }, SELLER_REPLY_DELAY);
-  };
+  const reply = await requestAiReply({ listing, offer: price, qty: offerQty, round: nextRound });
+  if (!mountedRef.current) return;
+  console.info('[ai-negotiation] reply source:', reply.source);
+
+  if (reply.type === 'accepted') {
+    if (reply.order) {
+      pushSellerNotification({
+        type: 'ORDER',
+        title: `New order ${reply.order.id} from AI negotiation`,
+        text: `${buyerName} agreed ${formatPKR(reply.price)} per meter for ${formatNumber(offerQty)} meters of ${listing.title}, ${formatPKR(
+          reply.price * offerQty
+        )} in total.`,
+        link: '/orders',
+        linkLabel: 'View orders',
+      });
+    }
+    dispatch({
+      type: 'APPEND',
+      status: 'ACCEPTED',
+      messages: [
+        { id: nextId(), kind: 'accepted', from: 'seller', price: reply.price, qty: offerQty, note: reply.note, time: Date.now() },
+        {
+          id: nextId(),
+          kind: 'system',
+          text: `Deal agreed at ${formatPKR(reply.price)} per meter. Order created and the seller has been notified.`,
+          time: Date.now(),
+        },
+      ],
+    });
+    showToast(`${listing.seller} accepted ${formatPKR(reply.price)} per meter. Order created.`, 'success');
+  } else {
+    dispatch({
+      type: 'APPEND',
+      messages: [
+        {
+          id: nextId(),
+          kind: 'counter',
+          from: 'seller',
+          price: reply.price,
+          qty: offerQty,
+          note: reply.note,
+          final: reply.final,
+          time: Date.now(),
+        },
+      ],
+    });
+    showToast(`${listing.seller} sent a counter-offer of ${formatPKR(reply.price)} per meter.`, 'info');
+  }
+};
 
   const acceptCounter = () => {
     dispatch({

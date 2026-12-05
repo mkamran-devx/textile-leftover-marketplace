@@ -27,13 +27,12 @@ export function suggestedOffer(listPrice, lastOffer, lastCounter) {
 
 /** Rough likelihood that an offer settles, based on typical settlement prices for the lot. */
 export function acceptanceOutlook(offer, listPrice) {
-  const ratio = offer / (listPrice * TYPICAL_RATIO);
-  if (ratio >= 1) return { label: 'Very likely', status: 'APPROVED' };
-  if (ratio >= 0.94) return { label: 'Likely', status: 'APPROVED' };
-  if (ratio >= 0.86) return { label: 'Possible', status: 'PENDING' };
+  const ratio = offer / listPrice;
+  if (ratio >= 0.96) return { label: 'Very likely', status: 'APPROVED' };
+  if (ratio >= 0.93) return { label: 'Likely', status: 'APPROVED' };
+  if (ratio >= 0.88) return { label: 'Possible', status: 'PENDING' };
   return { label: 'Unlikely', status: 'REJECTED' };
 }
-
 /**
  * Validates an offer price entered as a string. Returns an error message, or '' when valid.
  */

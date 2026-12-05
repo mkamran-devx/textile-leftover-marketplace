@@ -3,11 +3,12 @@ import PropTypes from 'prop-types';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 
 const ToastContext = createContext(null);
+const DURATION = 3000;
 
 const TONES = {
-  success: { wrap: 'border-emerald-200', icon: CheckCircle2, color: 'text-emerald-600' },
-  info: { wrap: 'border-slate-200', icon: Info, color: 'text-indigo-600' },
-  error: { wrap: 'border-rose-200', icon: AlertCircle, color: 'text-rose-600' },
+  success: { icon: CheckCircle2, color: 'text-emerald-400' },
+  info: { icon: Info, color: 'text-indigo-300' },
+  error: { icon: AlertCircle, color: 'text-rose-400' },
 };
 
 /**
@@ -32,7 +33,7 @@ export function ToastProvider({ children }) {
       setToasts((list) => [...list.slice(-2), { id, message, tone }]);
       timers.current.set(
         id,
-        setTimeout(() => dismiss(id), 3500)
+        setTimeout(() => dismiss(id), DURATION)
       );
     },
     [dismiss]
@@ -50,7 +51,7 @@ export function ToastProvider({ children }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed right-4 top-4 z-[60] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3 sm:right-6 sm:top-6"
+        className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3"
       >
         {toasts.map((toast) => {
           const tone = TONES[toast.tone] || TONES.info;
@@ -59,15 +60,15 @@ export function ToastProvider({ children }) {
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-4 shadow-lg ${tone.wrap}`}
+              className="pointer-events-auto flex items-start gap-3 rounded-lg bg-slate-900 px-4 py-3 text-white shadow-lg"
             >
               <Icon size={20} className={`mt-0.5 shrink-0 ${tone.color}`} />
-              <p className="flex-1 text-sm text-slate-700">{toast.message}</p>
+              <p className="flex-1 text-sm">{toast.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
-                className="shrink-0 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="shrink-0 rounded-md p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
               >
                 <X size={16} />
               </button>

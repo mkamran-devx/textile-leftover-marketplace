@@ -27,12 +27,21 @@ export const PROFILE_DEFAULTS = {
     address: 'Office 6, Blue Area, Islamabad',
     about: '',
   },
+  'U-004': {
+  businessName: 'Faisalabad Fabrics Wholesale',
+  contactName: 'Rizwan Haider',
+  phone: '+92 300 7654321',
+  city: 'Faisalabad',
+  address: 'Shop 21, Jinnah Colony Cloth Market, Faisalabad',
+  about: 'Wholesaler buying surplus from factories and supplying shops across Punjab.',
+},
 };
 
 export const ACCOUNT_FACTS = {
   'U-001': { memberSince: '2021', ntn: '4419027-3' },
   'U-002': { memberSince: '2023', ntn: null },
   'U-003': { memberSince: '2020', ntn: null },
+  'U-004': { memberSince: '2022', ntn: '5503817-2' },
 };
 
 export const CHANNELS = [

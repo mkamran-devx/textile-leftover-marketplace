@@ -59,6 +59,8 @@ export function notificationsReducer(state, action) {
       return state.map((item) => ({ ...item, read: true }));
     case 'CLEAR_READ':
       return state.filter((item) => !item.read);
+    case 'CLEAR_ALL':
+      return [];
     default:
       return state;
   }
